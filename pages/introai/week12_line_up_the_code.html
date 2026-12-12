@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Line Up the Code | Intro to AI · Week 12</title>
+  <meta name="description" content="Week 12 Activity: Line Up the Code. Put shuffled Python lines in the right order and indentation to build a chatbot in three puzzles.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/css/activity.css">
+  <style>
+    .form-input:focus { outline: none; border-color: #0f766e; box-shadow: 0 0 0 3px rgba(15,118,110,0.12); }
+    .form-input.error { border-color: #ef4444; }
+    .star-btn { font-size: 26px; cursor: pointer; filter: grayscale(100%); transition: filter 0.15s ease, transform 0.1s ease; }
+    .star-btn:hover { transform: scale(1.15); }
+    .star-btn.active { filter: grayscale(0%); }
+    .spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid rgba(255,255,255,0.35); border-top-color: #fff; border-radius: 50%; animation: spin 0.65s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .code { font-family: 'JetBrains Mono', monospace; white-space: pre; font-variant-ligatures: none; }
+  </style>
+</head>
+
+<body class="bg-gray-50 text-gray-900 min-h-screen font-sans antialiased pb-20">
+
+  <div id="main-content" class="max-w-3xl mx-auto px-4 pt-8">
+
+    <header class="mb-6">
+      <a href="index.html" class="inline-flex items-center text-xs font-bold text-teal-700 hover:text-teal-800 transition-colors mb-3">
+        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg>
+        Back to Course Hub
+      </a>
+      <div class="flex items-center justify-between flex-wrap gap-2">
+        <div>
+          <div class="inline-flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-teal-100 text-teal-800">Week 12 Activity</span>
+            <span class="text-xs text-gray-500 font-medium">Building Programs</span>
+          </div>
+          <h1 class="text-3xl font-black text-gray-900 mt-1 tracking-tight">Line Up the Code 🧩</h1>
+        </div>
+        <div id="user-badge" class="hidden text-xs bg-teal-50 border border-teal-200 text-teal-800 px-3 py-1.5 rounded-full font-bold"></div>
+      </div>
+    </header>
+
+    <div class="bg-gradient-to-br from-teal-700 to-emerald-800 text-white rounded-3xl p-6 shadow-xl mb-8">
+      <h2 class="text-lg font-extrabold mb-1">Your Mission</h2>
+      <p class="text-xs text-teal-100 mb-4 leading-relaxed">Build a chatbot <strong>without typing</strong>. The lines are all here, but they are shuffled. In Python the order matters, and so does the <strong>indent</strong> (the space at the start of a line). Three puzzles take you to a bot that keeps chatting until you say bye.</p>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs font-medium"><div class="bg-white/10 rounded-2xl p-3 border border-white/20"><span class="font-bold text-teal-200 block mb-0.5">1. Read</span>See how the bot should chat.</div><div class="bg-white/10 rounded-2xl p-3 border border-white/20"><span class="font-bold text-teal-200 block mb-0.5">2. Arrange</span>Move and indent the lines.</div><div class="bg-white/10 rounded-2xl p-3 border border-white/20"><span class="font-bold text-teal-200 block mb-0.5">3. Check</span>Fix the first line that is wrong.</div></div>
+    </div>
+
+    <form id="activity-form" onsubmit="handleSubmit(event)" novalidate>
+
+      <div id="puzzle-card" class="bg-white border border-gray-200 rounded-3xl p-6 shadow-sm mb-6">
+        <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+          <h3 id="puz-title" class="text-base font-bold text-gray-900"></h3>
+          <div id="score-pill" class="text-xs font-black px-3 py-1.5 rounded-full bg-gray-100 text-gray-600">Solved: 0</div>
+        </div>
+        <p id="puz-goal" class="text-sm text-gray-700 mb-2"></p>
+        <p id="puz-idea" class="text-xs text-teal-900 bg-teal-50 border border-teal-200 rounded-xl p-3 mb-3"></p>
+
+        <p class="text-[10px] font-black uppercase tracking-widest text-gray-400 mb-2">The finished bot should chat like this</p>
+        <div id="examples" class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-4"></div>
+
+        <p class="text-[10px] font-black uppercase tracking-widest text-gray-400 mb-2">Put the lines in order: ▲ ▼ move a line, ◀ ▶ change its indent</p>
+        <div id="lines" class="bg-gray-900 rounded-2xl p-2 space-y-1.5 mb-3"></div>
+
+        <div id="feedback" aria-live="polite" class="hidden mb-3 p-3 rounded-xl border text-xs leading-relaxed"></div>
+        <button type="button" id="check-btn" onclick="checkPuzzle()" class="w-full py-3 rounded-xl text-sm font-black text-white bg-teal-700 hover:bg-teal-800 shadow-md transition-all active:scale-95">Check my program ✔</button>
+        <button type="button" id="reveal-btn" onclick="revealAnswer()" class="hidden mt-2 w-full py-2 rounded-xl text-xs font-bold text-gray-600 bg-gray-100 hover:bg-gray-200">I am stuck: show me the answer</button>
+        <button type="button" id="next-btn" onclick="nextPuzzle()" class="hidden mt-2 w-full py-3 rounded-xl text-sm font-black text-white bg-emerald-700 hover:bg-emerald-800 shadow-md transition-all active:scale-95"></button>
+      </div>
+
+      <div id="reflect-card" class="hidden">
+        <div class="bg-white border border-gray-200 rounded-3xl p-6 shadow-sm mb-6">
+          <label for="reflection" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">In your own words, what does break do, and what would happen without it? <span class="text-red-500">*</span></label>
+          <textarea id="reflection" rows="2" placeholder="e.g. break leaves the loop. Without it the bot says goodbye but keeps asking for messages."
+            class="form-input w-full px-4 py-3 border border-gray-300 rounded-xl text-xs text-gray-900 placeholder-gray-400"></textarea>
+          <p id="reflection-err" class="text-xs text-red-500 mt-1 hidden">Please answer this question.</p>
+        </div>
+
+        <div class="bg-white border border-gray-200 rounded-3xl p-6 shadow-sm mb-8 text-center">
+          <h3 class="text-sm font-bold text-gray-900 mb-1">Activity Enjoyment Rating</h3>
+          <p class="text-xs text-gray-500 mb-3">How fun were the puzzles?</p>
+          <div id="star-rating" class="flex justify-center gap-2 mb-4"><button type="button" class="star-btn" onclick="setRating(1)" aria-label="1 stars">⭐</button><button type="button" class="star-btn" onclick="setRating(2)" aria-label="2 stars">⭐</button><button type="button" class="star-btn" onclick="setRating(3)" aria-label="3 stars">⭐</button><button type="button" class="star-btn" onclick="setRating(4)" aria-label="4 stars">⭐</button><button type="button" class="star-btn" onclick="setRating(5)" aria-label="5 stars">⭐</button></div>
+          <p id="rating-err" class="text-xs text-red-500 mb-3 hidden">Please select a star rating.</p>
+          <div id="submit-error-banner" class="hidden mb-4 p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-700 font-medium"></div>
+          <button type="submit" id="submit-btn"
+            class="w-full py-4 px-8 rounded-2xl text-base font-extrabold text-white shadow-xl transition-all hover:bg-teal-800 active:scale-[0.99] flex items-center justify-center gap-2 bg-teal-700">
+            <span>Submit Results 🚀</span>
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <div id="success-screen" class="hidden fixed inset-0 z-[120] bg-white flex items-center justify-center p-4">
+    <div class="max-w-md w-full text-center">
+      <div class="w-20 h-20 bg-teal-100 text-teal-700 rounded-full flex items-center justify-center mx-auto mb-4 shadow-inner">
+        <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" /></svg>
+      </div>
+      <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-teal-100 text-teal-800 mb-2">Bot Assembled! 🧩</span>
+      <h2 class="text-3xl font-black text-gray-900 mb-2">Great Job, <span id="success-first-name">Student</span>!</h2>
+      <p class="text-xs text-gray-600 mb-6 leading-relaxed">Your results have been recorded in the class database.</p>
+      <a href="index.html" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-teal-700 hover:bg-teal-800 text-white font-bold text-sm rounded-xl shadow-lg transition-all">
+        <span>Back to Course Hub</span>
+      </a>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../../assets/js/introai-shared.js"></script>
+  <script>
+    const EXERCISE_SLUG = 'week12_line_up_the_code';
+
+    let studentName = '', studentEmail = '';
+    let enjoymentRating = 0;
+
+    (function requireSession() {
+      const session = getStudentSession();
+      if (!session.name || !session.email || !session.cohortId) {
+        window.location.replace('index.html');
+        return;
+      }
+      studentName = session.name;
+      studentEmail = session.email;
+      trackExerciseStart(EXERCISE_SLUG);
+    })();
+
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+    // Every accepted arrangement was found by running it in real Python.
+    const PUZZLES = [{"title": "Name your bot", "goal": "The bot introduces itself by name, then invites a question.", "idea": "A variable has to be created before any line can use it.", "examples": [[["out", "Hi, I am Pixel"], ["out", "Ask me anything!"]]], "start": ["print(\"Ask me anything!\")", "print(\"Hi, I am \" + bot_name)", "bot_name = \"Pixel\""], "solutions": [[["bot_name = \"Pixel\"", 0], ["print(\"Hi, I am \" + bot_name)", 0], ["print(\"Ask me anything!\")", 0]]]}, {"title": "Reply to a message", "goal": "Say hello back to \"hi\". For anything else, ask to hear more.", "idea": "New: input() waits for the user to type, and gives you what they typed. Use == to compare.", "examples": [[["in", "hi"], ["out", "Hello!"]], [["in", "pizza"], ["out", "Tell me more."]]], "start": ["else:", "if message == \"hi\":", "print(\"Tell me more.\")", "message = input(\"You: \")", "print(\"Hello!\")"], "solutions": [[["message = input(\"You: \")", 0], ["if message == \"hi\":", 0], ["print(\"Hello!\")", 1], ["else:", 0], ["print(\"Tell me more.\")", 1]]]}, {"title": "Keep chatting", "goal": "Keep replying until the user types \"bye\", then say goodbye and stop.", "idea": "New: while True repeats the indented lines again and again. break jumps out of the loop.", "examples": [[["in", "I like cats"], ["out", "Cool, tell me more."], ["in", "bye"], ["out", "Goodbye!"]]], "start": ["print(\"Goodbye!\")", "print(\"Cool, tell me more.\")", "message = input(\"You: \")", "break", "while True:", "if message == \"bye\":"], "solutions": [[["while True:", 0], ["message = input(\"You: \")", 1], ["if message == \"bye\":", 1], ["print(\"Goodbye!\")", 2], ["break", 2], ["print(\"Cool, tell me more.\")", 1]], [["while True:", 0], ["message = input(\"You: \")", 1], ["if message == \"bye\":", 1], ["break", 2], ["print(\"Cool, tell me more.\")", 1], ["print(\"Goodbye!\")", 0]]]}];
+    const REVEAL_AFTER = 3;
+
+    let idx = 0, rows = [], locked = false, tries = 0, marks = [];
+    const results = [];
+
+    function start() { showPuzzle(); }
+    function finished() { return results.length === PUZZLES.length; }
+
+    function showPuzzle() {
+      const p = PUZZLES[idx];
+      rows = p.start.map(text => ({ text, indent: 0 }));
+      locked = false; tries = 0; marks = [];
+      $('puz-title').textContent = 'Puzzle ' + (idx + 1) + ' of ' + PUZZLES.length + ': ' + p.title;
+      $('puz-goal').textContent = p.goal;
+      $('puz-idea').textContent = p.idea;
+      $('examples').innerHTML = p.examples.map(ex =>
+        '<div class="border border-gray-200 bg-gray-50 rounded-xl p-3 space-y-1 text-xs">' + ex.map(([kind, text]) =>
+          kind === 'in' ? '<div class="text-right"><span class="inline-block bg-teal-700 text-white rounded-lg px-2 py-1">' + esc(text) + '</span></div>'
+                        : '<div><span class="inline-block bg-white border border-gray-200 rounded-lg px-2 py-1">' + esc(text) + '</span></div>').join('') + '</div>').join('');
+      ['feedback', 'reveal-btn', 'next-btn'].forEach(id => $(id).classList.add('hidden'));
+      $('check-btn').classList.remove('hidden');
+      drawRows();
+    }
+
+    function drawRows() {
+      const button = (label, name, action, off) =>
+        '<button type="button" aria-label="' + name + '" onclick="' + action + '" ' + (off || locked ? 'disabled' : '') +
+        ' class="w-8 h-8 flex-shrink-0 rounded-lg bg-gray-700 hover:bg-gray-600 text-white text-xs disabled:opacity-30">' + label + '</button>';
+      $('lines').innerHTML = rows.map((r, i) =>
+        '<div class="flex flex-col sm:flex-row sm:items-center gap-1 rounded-xl p-1 border ' + (marks[i] === 'ok' ? 'border-green-400 bg-green-950' : marks[i] === 'bad' ? 'border-red-400 bg-red-950' : 'border-gray-700') + '">' +
+        '<div class="flex gap-1">' +
+        button('▲', 'Move line ' + (i + 1) + ' up', 'moveRow(' + i + ',-1)', i === 0) +
+        button('▼', 'Move line ' + (i + 1) + ' down', 'moveRow(' + i + ',1)', i === rows.length - 1) +
+        button('◀', 'Indent line ' + (i + 1) + ' less', 'indentRow(' + i + ',-1)', r.indent === 0) +
+        button('▶', 'Indent line ' + (i + 1) + ' more', 'indentRow(' + i + ',1)', r.indent === 3) + '</div>' +
+        '<div class="min-w-0 sm:flex-1 overflow-x-auto px-1 py-0.5"><span class="code text-xs text-teal-100">' + '    '.repeat(r.indent) + esc(r.text) + '</span></div></div>').join('');
+    }
+
+    function changed() { marks = []; $('feedback').classList.add('hidden'); drawRows(); }
+    function moveRow(i, by) {
+      const j = i + by;
+      if (locked || j < 0 || j >= rows.length) return;
+      [rows[i], rows[j]] = [rows[j], rows[i]];
+      changed();
+    }
+    function indentRow(i, by) {
+      if (locked) return;
+      rows[i].indent = Math.max(0, Math.min(3, rows[i].indent + by));
+      changed();
+    }
+
+    function say(kind, text) {
+      const box = $('feedback');
+      box.className = 'mb-3 p-3 rounded-xl border text-xs leading-relaxed ' + (kind === 'good' ? 'bg-green-50 border-green-200 text-green-900' : 'bg-amber-50 border-amber-200 text-amber-900');
+      box.textContent = text;
+    }
+
+    function checkPuzzle() {
+      if (locked) return;
+      tries++;
+      // Compare with whichever correct program the student is closest to, counted from the top.
+      let best = { length: -1, solution: null };
+      PUZZLES[idx].solutions.forEach(sol => {
+        let n = 0;
+        while (n < sol.length && sol[n][0] === rows[n].text && sol[n][1] === rows[n].indent) n++;
+        if (n > best.length) best = { length: n, solution: sol };
+      });
+      if (best.length === rows.length) { solved(false); return; }
+      const n = best.length;
+      marks = rows.map((r, i) => i < n ? 'ok' : i === n ? 'bad' : '');
+      drawRows();
+      const indentOnly = best.solution[n][0] === rows[n].text;
+      say('try', (n ? 'The first ' + n + (n === 1 ? ' line is' : ' lines are') + ' right. ' : '') +
+        (indentOnly ? 'Line ' + (n + 1) + ' is the right line, but check its indent. Lines that belong to if, else or while sit one step to the right.'
+                    : 'A different line belongs on line ' + (n + 1) + '.'));
+      if (tries >= REVEAL_AFTER) $('reveal-btn').classList.remove('hidden');
+    }
+
+    function revealAnswer() {
+      if (locked) return;
+      rows = PUZZLES[idx].solutions[0].map(([text, indent]) => ({ text, indent }));
+      solved(true);
+    }
+
+    function solved(revealed) {
+      locked = true;
+      marks = rows.map(() => 'ok');
+      drawRows();
+      results.push({ title: PUZZLES[idx].title, tries, revealed });
+      $('score-pill').textContent = 'Solved: ' + results.filter(r => !r.revealed).length;
+      say('good', revealed ? 'Here is one correct version. Read it top to bottom and check each indent before you move on.'
+                           : 'Correct! Solved in ' + tries + (tries === 1 ? ' try.' : ' tries.'));
+      ['check-btn', 'reveal-btn'].forEach(id => $(id).classList.add('hidden'));
+      const next = $('next-btn');
+      next.textContent = idx === PUZZLES.length - 1 ? 'Finish →' : 'Next puzzle →';
+      next.classList.remove('hidden');
+    }
+
+    function nextPuzzle() {
+      if (idx === PUZZLES.length - 1) {
+        $('next-btn').classList.add('hidden');
+        unlockSubmit();
+        $('reflect-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+      idx++;
+      showPuzzle();
+      $('puzzle-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function buildPayload(reflection) {
+      return {
+        puzzles_solved_without_answer: results.filter(r => !r.revealed).length,
+        total_puzzles: PUZZLES.length,
+        attempts: results.map(r => r.title + ' = ' + r.tries + (r.revealed ? ' (answer shown)' : '')).join('; '),
+        what_break_does: reflection
+      };
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      $('user-badge').textContent = '\u{1F464} ' + studentName;
+      $('user-badge').classList.remove('hidden');
+      start();
+    });
+
+    function unlockSubmit() { $('reflect-card').classList.remove('hidden'); }
+
+    function setRating(val) {
+      enjoymentRating = val;
+      document.querySelectorAll('#star-rating .star-btn').forEach((s, i) => s.classList.toggle('active', i < val));
+      $('rating-err').classList.add('hidden');
+    }
+
+    async function handleSubmit(ev) {
+      ev.preventDefault();
+      const banner = $('submit-error-banner');
+      banner.classList.add('hidden');
+
+      const text = $('reflection').value.trim();
+      $('reflection').classList.toggle('error', !text);
+      $('reflection-err').classList.toggle('hidden', !!text);
+      if (enjoymentRating === 0) $('rating-err').classList.remove('hidden');
+      if (!finished() || !text || enjoymentRating === 0) {
+        banner.textContent = finished() ? 'Please fill out all required fields.' : 'Finish all three puzzles first.';
+        banner.classList.remove('hidden');
+        return;
+      }
+
+      const btn = $('submit-btn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> <span>Submitting...</span>';
+
+      try {
+        await submitExercise(EXERCISE_SLUG, buildPayload(text), { enjoymentRating });
+        $('success-first-name').textContent = studentName.split(' ')[0] || 'Student';
+        $('success-screen').classList.remove('hidden');
+      } catch (err) {
+        console.error('Submission error:', err);
+        banner.textContent = err.message || 'Failed to submit exercise. Please try again.';
+        banner.classList.remove('hidden');
+        btn.disabled = false;
+        btn.innerHTML = '<span>Submit Results 🚀</span>';
+      }
+    }
+  </script>
+</body>
+
+</html>

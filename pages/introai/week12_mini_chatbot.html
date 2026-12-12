@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Build Your Own Mini-Chatbot | Intro to AI · Week 12</title>
+  <meta name="description"
+    content="Week 12 Exercise: Build Your Own Mini-Chatbot. Write real Python with variables, conditionals and loops, run it in your browser, and chat with the bot you built.">
+
+  <!-- Google Fonts Preconnect -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap"
+    rel="stylesheet">
+
+  <!-- Compiled Activity CSS -->
+  <link rel="stylesheet" href="../../assets/css/activity.css">
+  <style>
+    .form-input:focus {
+      outline: none; border-color: #0d9488;
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.1);
+    }
+    .form-input.error { border-color: #ef4444; }
+    .star-btn {
+      font-size: 26px;
+      cursor: pointer;
+      filter: grayscale(100%);
+      transition: filter 0.15s ease, transform 0.1s ease;
+    }
+    .star-btn:hover { transform: scale(1.15); }
+    .star-btn.active { filter: grayscale(0%); }
+    .spinner {
+      display: inline-block; width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,0.35);
+      border-top-color: #fff; border-radius: 50%;
+      animation: spin 0.65s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Chat bubble styles */
+    .chat-bubble-bot {
+      background: #f0fdfa;
+      border: 1px solid #ccfbf1;
+      color: #115e59;
+      border-radius: 18px 18px 18px 4px;
+    }
+    .chat-note { color: #6b7280; font-style: italic; box-shadow: none; }
+    .chat-error { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; border-radius: 12px; font-family: 'JetBrains Mono', monospace; }
+    .chat-bubble-user {
+      background: #0d9488;
+      color: #ffffff;
+      border-radius: 18px 18px 4px 18px;
+    }
+    
+    /* Code editor color coding styling */
+    .code-editor-container {
+      position: relative;
+      background-color: #1e1e1e;
+      border-radius: 1rem;
+      border: 1px solid #334155;
+      overflow: hidden;
+    }
+    .code-editor-display {
+      position: absolute;
+      inset: 0;
+      padding: 1rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      line-height: 1.625;
+      overflow: auto;
+      pointer-events: none;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: #9CDCFE;
+      margin: 0;
+    }
+    .code-editor-textarea {
+      position: absolute;
+      inset: 0;
+      padding: 1rem;
+      width: 100%;
+      height: 100%;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      line-height: 1.625;
+      background: transparent;
+      color: transparent;
+      caret-color: #ffffff;
+      resize: none;
+      border: none;
+      outline: none;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 0;
+    }
+  </style>
+</head>
+
+<body class="bg-[#F0FDFA]/40 text-gray-900 min-h-screen font-sans antialiased pb-20">
+
+  <!-- MAIN CONTENT -->
+  <div id="main-content" class="max-w-5xl mx-auto px-4 md:px-8 py-8 md:py-12">
+
+    <header class="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-teal-200 pb-6">
+      <div>
+        <a href="index.html"
+          class="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-widest text-teal-600 mb-3 hover:text-teal-800 transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
+          </svg>
+          Back to Course Hub
+        </a>
+        <h1 class="text-4xl md:text-5xl font-black tracking-tight text-gray-900">
+          Build Your Own Mini-Chatbot 🐍
+        </h1>
+        <p class="text-gray-500 font-medium italic mt-1">Python Building Blocks: Variables, Loops &amp; Conditionals · Week 12</p>
+      </div>
+      <div class="px-5 py-2 rounded-full font-black text-xs uppercase tracking-widest bg-teal-50 border border-teal-200 text-teal-800 shadow-sm self-start md:self-auto">
+        Week 12
+      </div>
+    </header>
+
+    <!-- Brief Card -->
+    <div class="bg-gradient-to-br from-teal-700 via-teal-800 to-emerald-900 text-white rounded-3xl p-6 md:p-8 mb-8 shadow-xl">
+      <h2 class="text-xl font-black mb-3 flex items-center gap-2">
+        <span>🚀 Python Coding Task (~15–20 Minutes)</span>
+      </h2>
+      <p class="text-sm text-teal-100 leading-relaxed mb-4">
+        Build a chatbot in three small goals. This is <strong>real Python</strong> running in your browser, so it does exactly what you write, and it shows you real error messages. Errors are normal: read the line number, fix it, and run again.
+      </p>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
+        <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-4 border border-white/10 text-xs">
+          <div class="font-black text-teal-200 mb-1">Building Block 1: Variables 📦</div>
+          <code class="block font-mono bg-black/30 px-2 py-1 rounded text-[11px] text-teal-300 mb-1">bot_name = "Buddy"</code>
+          <p class="text-[11px] text-teal-100/90">Store bot name &amp; greeting message in labeled memory variables.</p>
+        </div>
+        <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-4 border border-white/10 text-xs">
+          <div class="font-black text-teal-200 mb-1">Building Block 2: Loops 🔄</div>
+          <code class="block font-mono bg-black/30 px-2 py-1 rounded text-[11px] text-teal-300 mb-1">while True:</code>
+          <p class="text-[11px] text-teal-100/90">Keep checking for user input over and over until they type <code class="font-mono">"bye"</code>.</p>
+        </div>
+        <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-4 border border-white/10 text-xs">
+          <div class="font-black text-teal-200 mb-1">Building Block 3: Conditionals 🔀</div>
+          <code class="block font-mono bg-black/30 px-2 py-1 rounded text-[11px] text-teal-300 mb-1">if user_input == "joke":</code>
+          <p class="text-[11px] text-teal-100/90">Branch logic so the bot makes decisions on how to reply.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN FORM & INTERACTIVE CODE EDITOR + SIMULATOR -->
+    <form id="chatbot-form" onsubmit="handleSubmit(event)" novalidate>
+
+      <!-- Goals: checked by running the student's program -->
+      <div class="bg-white border border-gray-200 rounded-3xl p-6 shadow-sm mb-6">
+        <div class="flex items-center justify-between flex-wrap gap-2 mb-4">
+          <div>
+            <h2 class="text-lg font-black text-gray-900">Your 3 Goals</h2>
+            <p class="text-xs text-gray-500">Each one turns green when your program really does it. Press Run to check.</p>
+          </div>
+          <span id="goal-count" class="text-xs font-black px-3 py-1.5 rounded-full bg-gray-100 text-gray-600">0 / 3 goals</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-start">
+          <div id="goal-name" class="rounded-2xl border border-gray-200 bg-gray-50 p-4">
+            <div class="flex items-start gap-3">
+              <span id="goal-badge-name" class="w-6 h-6 rounded-full bg-gray-300 text-white font-black text-xs flex items-center justify-center flex-shrink-0">1</span>
+              <div class="min-w-0 flex-1">
+                <p class="text-xs font-black text-gray-900">Give your bot a name</p>
+                <p class="text-[11px] text-gray-500">Store the name in a variable, then print it using that variable.</p>
+                <details class="mt-2">
+                  <summary class="text-[11px] font-bold text-teal-700 cursor-pointer">Show a hint</summary>
+                  <pre class="mt-2 overflow-x-auto rounded-lg bg-gray-900 text-teal-200 p-3 text-[11px] leading-relaxed font-mono">bot_name = "Buddy"
+print("Hi, I am " + bot_name)</pre>
+                </details>
+              </div>
+            </div>
+          </div>
+          <div id="goal-reply" class="rounded-2xl border border-gray-200 bg-gray-50 p-4">
+            <div class="flex items-start gap-3">
+              <span id="goal-badge-reply" class="w-6 h-6 rounded-full bg-gray-300 text-white font-black text-xs flex items-center justify-center flex-shrink-0">2</span>
+              <div class="min-w-0 flex-1">
+                <p class="text-xs font-black text-gray-900">Reply differently</p>
+                <p class="text-[11px] text-gray-500">Ask for a message, and use if / else so different messages get different answers.</p>
+                <details class="mt-2">
+                  <summary class="text-[11px] font-bold text-teal-700 cursor-pointer">Show a hint</summary>
+                  <pre class="mt-2 overflow-x-auto rounded-lg bg-gray-900 text-teal-200 p-3 text-[11px] leading-relaxed font-mono">message = input("You: ").lower()
+
+if "joke" in message:
+    print("Why was the computer cold?")
+else:
+    print("Tell me more!")</pre>
+                  <p class="mt-2 text-[11px] text-gray-500"><code class="font-mono">input()</code> waits for the user. <code class="font-mono">.lower()</code> makes it lowercase. <code class="font-mono">"joke" in message</code> asks whether those letters appear anywhere in it.</p>
+                </details>
+              </div>
+            </div>
+          </div>
+          <div id="goal-loop" class="rounded-2xl border border-gray-200 bg-gray-50 p-4">
+            <div class="flex items-start gap-3">
+              <span id="goal-badge-loop" class="w-6 h-6 rounded-full bg-gray-300 text-white font-black text-xs flex items-center justify-center flex-shrink-0">3</span>
+              <div class="min-w-0 flex-1">
+                <p class="text-xs font-black text-gray-900">Keep chatting until "bye"</p>
+                <p class="text-[11px] text-gray-500">Loop so the bot keeps asking, and stop when the user types bye.</p>
+                <details class="mt-2">
+                  <summary class="text-[11px] font-bold text-teal-700 cursor-pointer">Show a hint</summary>
+                  <pre class="mt-2 overflow-x-auto rounded-lg bg-gray-900 text-teal-200 p-3 text-[11px] leading-relaxed font-mono">while True:
+    message = input("You: ").lower()
+    if message == "bye":
+        print("Goodbye!")
+        break
+    # your other replies go here</pre>
+                  <p class="mt-2 text-[11px] text-gray-500">Move your replies <em>inside</em> the loop and indent them. <code class="font-mono">break</code> leaves the loop. <code class="font-mono">==</code> means "is exactly".</p>
+                </details>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
+
+        <!-- Left 7 Cols: Python Code IDE -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="bg-gray-900 text-gray-100 rounded-3xl p-6 shadow-xl border border-gray-800 flex flex-col h-[580px]">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-gray-800">
+              <div class="flex items-center gap-2 font-mono text-xs text-teal-400 font-bold">
+                <span class="w-3 h-3 rounded-full bg-red-500 inline-block"></span>
+                <span class="w-3 h-3 rounded-full bg-yellow-500 inline-block"></span>
+                <span class="w-3 h-3 rounded-full bg-green-500 inline-block"></span>
+                <span class="ml-2 text-gray-300">main.py</span>
+              </div>
+              <button type="button" onclick="resetCode()"
+                class="bg-gray-800 hover:bg-gray-700 text-gray-300 font-mono text-[11px] px-2.5 py-1 rounded-lg transition-colors">
+                Reset code ↺
+              </button>
+            </div>
+
+            <!-- Python Color Coded Editor Container -->
+            <div class="flex-1 my-3 code-editor-container">
+              <pre id="highlight-display" aria-hidden="true" class="code-editor-display"><code id="code-output"></code></pre>
+              <textarea id="python-editor" spellcheck="false" aria-label="Python code editor"
+                autocapitalize="off" autocomplete="off" autocorrect="off"
+                oninput="syncEditor(); markDirty();"
+                onkeydown="editorKeys(event)"
+                onscroll="syncScroll()"
+                class="code-editor-textarea"
+                placeholder="Type your Python code here..."></textarea>
+            </div>
+
+            <!-- Execution Status Banner -->
+            <div id="parse-status-banner" role="status" class="mb-3 px-3 py-2 rounded-xl text-xs font-mono bg-teal-950/80 border border-teal-800 text-teal-300">
+              Loading Python…
+            </div>
+
+            <!-- Run Button -->
+            <button type="button" id="run-btn" onclick="runCode()" disabled
+              class="disabled:opacity-50 w-full text-white font-black py-3.5 px-6 rounded-xl shadow-lg transition-all active:scale-95 text-xs tracking-wide flex items-center justify-center gap-2 bg-gradient-to-r from-teal-500 to-emerald-600 hover:from-teal-600 hover:to-emerald-700">
+              <span>Run my code ▶ (Ctrl/⌘ + Enter)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right 5 Cols: Live Chat Simulator -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="bg-white border border-gray-200 rounded-3xl p-6 shadow-sm flex flex-col h-[580px]">
+            <div class="flex items-center justify-between pb-3 mb-3 border-b border-gray-100">
+              <div class="flex items-center gap-2">
+                <div class="w-3 h-3 rounded-full bg-emerald-500 animate-pulse"></div>
+                <span class="font-black text-sm text-gray-900">Your program's chat</span>
+              </div>
+              <button type="button" onclick="runCode()"
+                class="text-[11px] font-bold text-teal-600 hover:text-teal-800 bg-teal-50 px-2.5 py-1 rounded-lg transition-colors">
+                Restart Chat 🔄
+              </button>
+            </div>
+
+            <!-- Messages Stream -->
+            <div id="chat-messages" class="flex-1 overflow-y-auto space-y-3 p-2 text-xs">
+              <p class="text-gray-400">Press Run to start your program.</p>
+            </div>
+
+            <!-- Input Bar -->
+            <div class="mt-3 flex gap-2 pt-2 border-t border-gray-100">
+              <input id="chat-user-input" type="text" disabled aria-label="Message to your program" placeholder="Press Run first"
+                onkeydown="if(event.key==='Enter'){event.preventDefault();sendChatMessage();}"
+                class="flex-1 px-3.5 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-xs font-medium text-gray-900 focus:outline-none focus:border-teal-600" />
+              <button type="button" id="chat-send" onclick="sendChatMessage()" disabled
+                class="disabled:opacity-50 bg-teal-600 hover:bg-teal-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs transition-all active:scale-95">
+                Send
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Building Blocks Verification Checklist -->
+      <div class="bg-white border border-gray-200 rounded-3xl p-6 md:p-8 shadow-sm mb-6">
+        <div class="flex items-center gap-3 mb-4">
+          <span class="w-8 h-8 rounded-full bg-teal-600 text-white font-black text-sm flex items-center justify-center flex-shrink-0">✓</span>
+          <div>
+            <h2 class="text-lg font-black text-gray-900">Python Building Blocks Detected</h2>
+            <p class="text-xs text-gray-500">Read by Python from your code when you press Run. Comments do not count.</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs font-medium">
+          <div id="card-check-vars" class="p-4 rounded-2xl border border-gray-200 bg-gray-50 flex items-start gap-3 transition-colors">
+            <span id="badge-vars" class="w-5 h-5 rounded-full bg-gray-300 text-white font-bold text-xs flex items-center justify-center flex-shrink-0 mt-0.5">?</span>
+            <div>
+              <strong class="text-gray-900 block font-bold">1. Variables 📦</strong>
+              <span id="text-vars" class="text-gray-500 text-[11px]">Define variables like <code class="font-mono">bot_name = "..."</code> or <code class="font-mono">greeting = "..."</code></span>
+            </div>
+          </div>
+
+          <div id="card-check-loops" class="p-4 rounded-2xl border border-gray-200 bg-gray-50 flex items-start gap-3 transition-colors">
+            <span id="badge-loops" class="w-5 h-5 rounded-full bg-gray-300 text-white font-bold text-xs flex items-center justify-center flex-shrink-0 mt-0.5">?</span>
+            <div>
+              <strong class="text-gray-900 block font-bold">2. Loops 🔄</strong>
+              <span id="text-loops" class="text-gray-500 text-[11px]">Use a loop like <code class="font-mono">while True:</code> or <code class="font-mono">for i in range():</code></span>
+            </div>
+          </div>
+
+          <div id="card-check-conds" class="p-4 rounded-2xl border border-gray-200 bg-gray-50 flex items-start gap-3 transition-colors">
+            <span id="badge-conds" class="w-5 h-5 rounded-full bg-gray-300 text-white font-bold text-xs flex items-center justify-center flex-shrink-0 mt-0.5">?</span>
+            <div>
+              <strong class="text-gray-900 block font-bold">3. Conditionals 🔀</strong>
+              <span id="text-conds" class="text-gray-500 text-[11px]">Use <code class="font-mono">if</code>, <code class="font-mono">elif</code>, and <code class="font-mono">else</code> branches to make decisions.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reflection Section -->
+      <div class="bg-white border border-gray-200 rounded-3xl p-6 md:p-8 shadow-sm mb-6">
+        <div class="flex items-center gap-3 mb-5">
+          <div class="w-8 h-8 rounded-full text-white text-sm font-black flex items-center justify-center flex-shrink-0 bg-teal-600">💬</div>
+          <div>
+            <h2 class="text-lg font-black text-gray-900">Coding Reflection</h2>
+            <p class="text-xs text-gray-500">Reflect on building your rule-based Python chatbot</p>
+          </div>
+        </div>
+
+        <div class="space-y-5">
+          <div>
+            <label for="ref-diff" class="block text-xs font-black uppercase tracking-widest text-gray-500 mb-1.5">
+              1. How is a rule-based Python chatbot (conditionals &amp; keywords) different from an LLM like ChatGPT? <span class="text-red-500">*</span>
+            </label>
+            <textarea id="ref-diff" rows="3"
+              placeholder="Think about learning vs hardcoded rules, handling unexpected questions, and flexibility..."
+              class="form-input w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 text-sm font-medium text-gray-900 placeholder-gray-400 transition-all resize-none" required></textarea>
+            <p id="ref-diff-error" class="hidden text-xs text-red-500 font-medium mt-1">Please answer this reflection question.</p>
+          </div>
+
+          <div>
+            <label for="ref-challenge" class="block text-xs font-black uppercase tracking-widest text-gray-500 mb-1.5">
+              2. What was the most challenging part of writing your Python logic, and how would you expand your chatbot further? <span class="text-red-500">*</span>
+            </label>
+            <textarea id="ref-challenge" rows="3"
+              placeholder="Reflect on indentation, handling typos, adding more elif branches, or tracking conversation state..."
+              class="form-input w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 text-sm font-medium text-gray-900 placeholder-gray-400 transition-all resize-none" required></textarea>
+            <p id="ref-challenge-error" class="hidden text-xs text-red-500 font-medium mt-1">Please answer this reflection question.</p>
+          </div>
+
+          <!-- Enjoyment stars -->
+          <div>
+            <label class="block text-xs font-black uppercase tracking-widest text-gray-500 mb-2">How much did you enjoy this coding activity?</label>
+            <div class="flex gap-1" id="enjoyment-stars" role="group" aria-label="Enjoyment rating">
+              <button type="button" class="star-btn" onclick="setRating(1)" aria-label="1 star">⭐</button>
+              <button type="button" class="star-btn" onclick="setRating(2)" aria-label="2 stars">⭐</button>
+              <button type="button" class="star-btn" onclick="setRating(3)" aria-label="3 stars">⭐</button>
+              <button type="button" class="star-btn" onclick="setRating(4)" aria-label="4 stars">⭐</button>
+              <button type="button" class="star-btn" onclick="setRating(5)" aria-label="5 stars">⭐</button>
+            </div>
+            <p id="rating-error" class="hidden text-xs text-red-500 font-medium mt-1">Please select an enjoyment rating.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Submit Section -->
+      <div class="bg-white border border-gray-200 rounded-3xl p-6 shadow-sm mb-12">
+        <p id="form-error" class="hidden text-sm font-medium text-red-500 mb-4 flex items-center gap-2">
+          <svg class="w-4 h-4 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd"
+              d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
+              clip-rule="evenodd" />
+          </svg>
+          <span id="form-error-text">Please complete the highlighted items.</span>
+        </p>
+        <button id="submit-btn" type="submit"
+          class="w-full text-white font-black py-4 px-8 rounded-xl shadow-lg transition-all active:scale-95 text-sm tracking-wide flex items-center justify-center gap-2 bg-gradient-to-r from-teal-600 to-emerald-700 hover:from-teal-700 hover:to-emerald-800">
+          <span id="submit-label">Submit Python Chatbot Code &#8594;</span>
+        </button>
+        <p class="text-center text-xs text-gray-400 font-medium mt-3">Results will load to the teacher dashboard.</p>
+      </div>
+
+    </form>
+  </div>
+
+  <!-- SUCCESS SCREEN -->
+  <div id="success-screen" class="hidden fixed inset-0 z-[90] bg-[#F0FDFA] flex items-center justify-center p-4">
+    <div class="text-center max-w-md bg-white rounded-3xl shadow-xl p-8 border border-gray-100">
+      <div
+        class="w-20 h-20 mx-auto rounded-2xl mb-6 flex items-center justify-center bg-teal-100 text-teal-600 shadow-sm">
+        <svg class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+        </svg>
+      </div>
+      <div
+        class="inline-block px-4 py-1 rounded-full text-[10px] font-black uppercase tracking-widest mb-4 bg-teal-50 text-teal-800">
+        Python Code Submitted!
+      </div>
+      <h2 class="text-3xl font-black text-gray-900 mb-3 tracking-tight">
+        Awesome job, <span id="success-name" class="text-teal-600">Coder</span>!
+      </h2>
+      <p class="text-gray-500 mb-8 leading-relaxed text-sm">
+        Your Python chatbot script and reflection responses have been submitted successfully.
+      </p>
+      <a href="index.html"
+        class="inline-flex items-center gap-2 text-white font-black py-3.5 px-8 rounded-xl shadow-lg transition-all active:scale-95 text-sm bg-gradient-to-r from-teal-600 to-emerald-700 hover:from-teal-700 hover:to-emerald-800">
+        Return to Course Hub
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+        </svg>
+      </a>
+    </div>
+  </div>
+
+  <!-- Shared JS Utilities -->
+  <script src="../../assets/js/introai-shared.js"></script>
+
+  <script>
+    const EXERCISE_SLUG = 'week12_mini_chatbot';
+
+    let studentName = '', studentEmail = '';
+    let enjoymentRating = 0;
+
+    (function requireSession() {
+      const session = getStudentSession();
+      if (!session.name || !session.email || !session.cohortId) {
+        window.location.replace('index.html');
+        return;
+      }
+      studentName  = session.name;
+      studentEmail = session.email;
+      trackExerciseStart(EXERCISE_SLUG);
+    })();
+
+    /* ---------- Starter: nearly empty on purpose ---------- */
+    const STARTER_CODE = `# Goal 1: store your bot's name in a variable, then print it.
+
+
+# Goal 2: ask for a message, and reply differently depending on what is typed.
+
+
+# Goal 3: keep chatting until the user types bye.
+`;
+    const RUN_LIMIT_MS = 5000;
+    const LOAD_LIMIT_MS = 60000;
+    const MAX_BUBBLES = 100;
+    const NO_GOALS = { name: false, reply: false, loop: false };
+
+    let program = { code: '', inputs: [], waiting: false };  // the program the chat is talking to
+    let lastRun = null;       // { code, status, error, info }
+    let goals = { ...NO_GOALS };
+    let runCount = 0;
+    let busy = false;
+    let pythonFailed = false;
+
+    /* ---------- Real Python, in a worker we can kill (assets/js/py-runner-worker.js) ---------- */
+    let worker = null, workerReady = null, nextRequestId = 0;
+
+    function startPython() {
+      worker = new Worker('../../assets/js/py-runner-worker.js');
+      const w = worker;
+      workerReady = new Promise((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error('Python took too long to load')), LOAD_LIMIT_MS);
+        w.addEventListener('message', e => {
+          if (e.data.type === 'ready') { clearTimeout(timer); resolve(); }
+          if (e.data.type === 'load_error') { clearTimeout(timer); reject(new Error(e.data.message)); }
+        });
+        w.addEventListener('error', e => { clearTimeout(timer); reject(new Error(e.message || 'Python could not start')); });
+      });
+      workerReady.then(
+        () => { pythonFailed = false; },
+        err => {
+          console.error('[Week 12] Python failed to load:', err);
+          pythonFailed = true;
+          setBanner('error', 'Python could not load. Check your connection and reload the page. If it still fails, tell your teacher. You can still submit your answers below.');
+          document.getElementById('run-btn').disabled = true;
+        });
+      return workerReady;
+    }
+
+    // Resolves to { result }, { failure } or { timeout: true }. Never leaves a runaway program alive.
+    async function askPython(request) {
+      await workerReady;
+      const w = worker, id = ++nextRequestId;
+      return new Promise(resolve => {
+        const onMessage = e => {
+          if (e.data.id !== id) return;
+          clearTimeout(timer);
+          w.removeEventListener('message', onMessage);
+          resolve(e.data);
+        };
+        const timer = setTimeout(() => {
+          w.removeEventListener('message', onMessage);
+          w.terminate();
+          startPython();
+          resolve({ timeout: true });
+        }, RUN_LIMIT_MS);
+        w.addEventListener('message', onMessage);
+        w.postMessage({ id, request });
+      });
+    }
+
+    /* ---------- Editor ---------- */
+    const editorEl = () => document.getElementById('python-editor');
+    let tabEscapes = false;   // press Esc, then Tab, to move focus out of the editor
+
+    function insertText(text) {
+      const ed = editorEl();
+      ed.focus();
+      if (!document.execCommand('insertText', false, text)) {   // execCommand keeps undo working
+        ed.setRangeText(text, ed.selectionStart, ed.selectionEnd, 'end');
+        syncEditor(); markDirty();
+      }
+    }
+
+    function editorKeys(ev) {
+      if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); runCode(); return; }
+      if (ev.key === 'Escape') { tabEscapes = true; return; }
+      if (ev.key === 'Tab' && !ev.shiftKey && !tabEscapes) { ev.preventDefault(); insertText('    '); return; }
+      if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing) {
+        const ed = editorEl();
+        const line = ed.value.slice(0, ed.selectionStart).split('\n').pop();
+        const indent = line.match(/^ */)[0] + (/:\s*(#.*)?$/.test(line) ? '    ' : '');
+        ev.preventDefault();
+        insertText('\n' + indent);
+      }
+      tabEscapes = false;
+    }
+
+    function resetCode() {
+      const ed = editorEl();
+      if (ed.value !== STARTER_CODE && !confirm('Replace your code with the empty starter?')) return;
+      ed.value = STARTER_CODE;
+      syncEditor();
+      markDirty();
+    }
+
+    function markDirty() {
+      if (!lastRun || editorEl().value === lastRun.code) return;
+      setBanner('info', 'Your code changed. Press Run to test the new version.');
+      setChatInput(false, 'Press Run to use your new code');
+    }
+
+    /* ---------- Output ---------- */
+    function setBanner(kind, text) {
+      const styles = {
+        info: 'bg-teal-950/80 border-teal-800 text-teal-300',
+        ok: 'bg-emerald-950/90 border-emerald-700 text-emerald-300',
+        error: 'bg-red-950/90 border-red-800 text-red-300'
+      };
+      const el = document.getElementById('parse-status-banner');
+      el.className = 'mb-3 px-3 py-2 rounded-xl text-xs font-mono border ' + styles[kind];
+      el.textContent = text;
+    }
+
+    function setChatInput(enabled, placeholder) {
+      const input = document.getElementById('chat-user-input');
+      input.disabled = !enabled;
+      input.placeholder = placeholder;
+      document.getElementById('chat-send').disabled = !enabled;
+      program.waiting = enabled;
+    }
+
+    function appendChatMessage(sender, text) {
+      const box = document.getElementById('chat-messages');
+      const row = document.createElement('div');
+      row.className = 'flex ' + (sender === 'user' ? 'justify-end' : 'justify-start');
+      const bubble = document.createElement('div');
+      const style = { user: 'chat-bubble-user', bot: 'chat-bubble-bot', note: 'chat-note', error: 'chat-error' }[sender];
+      bubble.className = 'max-w-[90%] p-3 text-xs shadow-sm whitespace-pre-wrap break-words ' + style;
+      bubble.textContent = text;
+      row.appendChild(bubble);
+      box.appendChild(row);
+      // A runaway print loop can produce thousands of lines: keep only the latest.
+      if (box.children.length > MAX_BUBBLES) {
+        box.firstElementChild.remove();
+        box.firstElementChild.firstElementChild.textContent = '… earlier lines are hidden …';
+        box.firstElementChild.firstElementChild.className = 'p-1 text-xs chat-note';
+      }
+      box.scrollTop = box.scrollHeight;
+    }
+
+    // input("You: ") needs no bubble of its own; a real question like input("Your name? ") does.
+    const isPlainPrompt = p => /^\s*(you|me|user)?\s*[:>\-]*\s*$/i.test(p);
+
+    function hintFor(error) {
+      const type = error.type, msg = error.message || '';
+      if (type === 'IndentationError' || type === 'TabError') return 'Check the spaces at the start of the line. Lines inside if, elif, else or while are indented by 4 spaces.';
+      if (type === 'SyntaxError') {
+        if (msg.includes("expected ':'")) return 'if, elif, else and while lines must end with a colon  :';
+        if (msg.includes('unterminated')) return 'A quote mark is missing its partner.';
+        if (msg.includes('never closed')) return 'A bracket was opened but never closed.';
+        if (msg.includes("'=='")) return 'Use == to compare two things, and = to store a value.';
+        return 'Python could not read this. Check quotes, brackets and colons. The mistake is sometimes on the line above.';
+      }
+      if (type === 'NameError') return 'Python does not know that name. Check spelling and capital letters, and create the variable before using it. Text needs quotes.';
+      if (type === 'TypeError' && msg.includes('concatenate')) return 'You joined text and a number. Wrap the number in str( ).';
+      if (type === 'ValueError' && msg.includes('int()')) return 'int( ) only works on text that looks like a whole number.';
+      return '';
+    }
+
+    function describeError(error) {
+      return (error.line ? 'Line ' + error.line + ': ' : '') + error.type + ': ' + error.message;
+    }
+
+    function showRun(code, reply) {
+      const box = document.getElementById('chat-messages');
+      box.innerHTML = '';
+      if (reply.timeout || reply.failure) {
+        const text = reply.timeout
+          ? 'Stopped after 5 seconds. Your program kept running without finishing or asking for input. Look for a loop that never ends.'
+          : 'Python hit a problem running this: ' + reply.failure;
+        lastRun = { code, status: reply.timeout ? 'timeout' : 'failure', error: null, info: null };
+        appendChatMessage('error', text);
+        setBanner('error', text);
+        setChatInput(false, 'Fix your code, then press Run');
+        return;
+      }
+      const r = reply.result;
+      lastRun = { code, status: r.status, error: r.error, info: r.info };
+      r.events.forEach(ev => {
+        if (ev.kind === 'out') {
+          ev.text.replace(/\n$/, '').split('\n').forEach(line => { if (line.trim()) appendChatMessage('bot', line); });
+        } else {
+          if (!isPlainPrompt(ev.prompt)) appendChatMessage('bot', ev.prompt);
+          if (ev.kind === 'in') appendChatMessage('user', ev.text);
+        }
+      });
+      if (r.status === 'waiting') {
+        setBanner('ok', 'Running. Your program is waiting for a message.');
+        setChatInput(true, 'Type a message and press Enter');
+        return;
+      }
+      setChatInput(false, 'Press Run to start again');
+      if (r.status === 'done') {
+        if (!box.children.length) appendChatMessage('note', 'Your program ran but printed nothing. Use print( ) to make it say something.');
+        appendChatMessage('note', 'Program finished.');
+        setBanner('ok', 'Your program ran and finished with no errors.');
+      } else if (r.status === 'too_much_output') {
+        const text = 'Stopped: far too much output. A loop is probably repeating without waiting for input( ).';
+        appendChatMessage('error', text);
+        setBanner('error', text);
+      } else {
+        const hint = hintFor(r.error);
+        appendChatMessage('error', describeError(r.error) + (hint ? '\n\n💡 ' + hint : ''));
+        setBanner('error', describeError(r.error));
+      }
+    }
+
+    function showGoals() {
+      let met = 0;
+      Object.keys(NO_GOALS).forEach((key, i) => {
+        const ok = !!goals[key];
+        if (ok) met++;
+        document.getElementById('goal-' + key).className = 'rounded-2xl border p-4 ' + (ok ? 'border-emerald-300 bg-emerald-50' : 'border-gray-200 bg-gray-50');
+        const badge = document.getElementById('goal-badge-' + key);
+        badge.textContent = ok ? '✓' : String(i + 1);
+        badge.className = 'w-6 h-6 rounded-full text-white font-black text-xs flex items-center justify-center flex-shrink-0 ' + (ok ? 'bg-emerald-600' : 'bg-gray-300');
+      });
+      const pill = document.getElementById('goal-count');
+      pill.textContent = met + ' / 3 goals';
+      pill.className = 'text-xs font-black px-3 py-1.5 rounded-full ' + (met === 3 ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-100 text-gray-600');
+    }
+
+    function updateChecklistCards(info) {
+      [['vars', 'variables'], ['loops', 'loops'], ['conds', 'conditionals']].forEach(([id, key]) => {
+        const found = !!(info && info[key]);
+        document.getElementById('card-check-' + id).className = 'p-4 rounded-2xl border flex items-start gap-3 transition-colors ' +
+          (found ? 'border-emerald-300 bg-emerald-50/70' : 'border-gray-200 bg-gray-50');
+        const badge = document.getElementById('badge-' + id);
+        badge.className = 'w-5 h-5 rounded-full text-white font-bold text-xs flex items-center justify-center flex-shrink-0 mt-0.5 ' + (found ? 'bg-emerald-600' : 'bg-gray-300');
+        badge.textContent = found ? '✓' : '?';
+      });
+    }
+
+    /* ---------- Run and chat ---------- */
+    function setBusy(value) {
+      busy = value;
+      document.getElementById('run-btn').disabled = value || pythonFailed;
+    }
+
+    async function runCode() {
+      if (busy || pythonFailed) return;
+      const code = editorEl().value;
+      setBusy(true);
+      setChatInput(false, 'Running…');
+      setBanner('info', 'Running…');
+      try {
+        program = { code, inputs: [], waiting: false };
+        const reply = await askPython({ op: 'run', code, inputs: [] });
+        runCount++;
+        showRun(code, reply);
+        updateChecklistCards(lastRun.info);
+        goals = { ...NO_GOALS };
+        if (!reply.timeout && !reply.failure) {
+          const check = await askPython({ op: 'check', code });
+          if (check.result) goals = check.result.goals;
+          else appendChatMessage('note', 'Your goals could not be checked: the program got stuck while it was being tested with different messages. Look for a loop that never ends.');
+        }
+        showGoals();
+      } catch (err) {
+        console.error('[Week 12] Run failed:', err);
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    async function sendChatMessage() {
+      if (busy || !program.waiting) return;
+      const input = document.getElementById('chat-user-input');
+      const text = input.value;
+      if (!text.trim()) return;
+      input.value = '';
+      setBusy(true);
+      setChatInput(false, 'Running…');
+      try {
+        program.inputs.push(text);
+        showRun(program.code, await askPython({ op: 'run', code: program.code, inputs: program.inputs }));
+      } catch (err) {
+        console.error('[Week 12] Message failed:', err);
+      } finally {
+        setBusy(false);
+        if (program.waiting) input.focus();
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      editorEl().value = STARTER_CODE;
+      syncEditor();
+      try {
+        await startPython();
+        setBanner('info', 'Python is ready. Write some code, then press Run.');
+        setBusy(false);
+      } catch (err) { /* the banner already explains */ }
+    });
+
+    // Lines that are not blank and not comments, so an untouched starter does not count as code.
+    const ownCode = code => code.split('\n').filter(l => l.trim() && !l.trim().startsWith('#')).join('\n');
+
+    // --- REAL-TIME PYTHON SYNTAX HIGHLIGHTER (VS CODE DARK THEME) ---
+    function highlightPython(code) {
+      let html = code
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+
+      return html.replace(
+        /(#.*)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|\b(while|if|elif|else|break|in|or|and|not|True|False|for|def|import|return|pass)\b|\b(print|input|range|len|lower|upper|strip|int|str)\b|([=+\-*\/%!:<>]+)|(\b\d+\b)/g,
+        function(match, comment, string, keyword, func, operator, number) {
+          if (comment)  return `<span style="color: #6A9955; font-style: italic;">${comment}</span>`;
+          if (string)   return `<span style="color: #CE9178;">${string}</span>`;
+          if (keyword)  return `<span style="color: #C586C0; font-weight: bold;">${keyword}</span>`;
+          if (func)     return `<span style="color: #DCDCAA; font-weight: bold;">${func}</span>`;
+          if (operator) return `<span style="color: #D4D4D4;">${operator}</span>`;
+          if (number)   return `<span style="color: #B5CEA8;">${number}</span>`;
+          return match;
+        }
+      );
+    }
+
+    function syncEditor() {
+      const code = document.getElementById('python-editor').value;
+      const highlighted = highlightPython(code);
+      document.getElementById('code-output').innerHTML = highlighted + (code.endsWith('\n') ? '\n' : '');
+      syncScroll();
+    }
+
+    function syncScroll() {
+      const textarea = document.getElementById('python-editor');
+      const display = document.getElementById('highlight-display');
+      if (textarea && display) {
+        display.scrollTop = textarea.scrollTop;
+        display.scrollLeft = textarea.scrollLeft;
+      }
+    }
+
+    function setRating(val) {
+      enjoymentRating = val;
+      document.querySelectorAll('#enjoyment-stars .star-btn').forEach((btn, idx) => {
+        btn.classList.toggle('active', idx < val);
+      });
+      document.getElementById('rating-error').classList.add('hidden');
+    }
+
+    async function handleSubmit(ev) {
+      ev.preventDefault();
+      let ok = true;
+
+      const codeVal = document.getElementById('python-editor').value.trim();
+      const refDiff = document.getElementById('ref-diff').value.trim();
+      const refChallenge = document.getElementById('ref-challenge').value.trim();
+
+      document.getElementById('ref-diff').classList.toggle('error', !refDiff);
+      document.getElementById('ref-diff-error').classList.toggle('hidden', !!refDiff);
+      if (!refDiff) ok = false;
+
+      document.getElementById('ref-challenge').classList.toggle('error', !refChallenge);
+      document.getElementById('ref-challenge-error').classList.toggle('hidden', !!refChallenge);
+      if (!refChallenge) ok = false;
+
+      if (enjoymentRating === 0) {
+        document.getElementById('rating-error').classList.remove('hidden');
+        ok = false;
+      }
+
+      // Students must run their own latest code, so what is submitted is what was tested.
+      // A program with errors can still be submitted. If Python never loaded, do not block them.
+      let codeProblem = '';
+      if (!pythonFailed) {
+        const current = editorEl().value;
+        if (!ownCode(current)) codeProblem = 'Write some code of your own first.';
+        else if (busy) codeProblem = 'Your code is still running. Try again in a moment.';
+        else if (!lastRun || lastRun.code !== current) codeProblem = 'Press Run on your latest code before submitting.';
+      }
+      if (codeProblem) ok = false;
+      document.getElementById('form-error-text').textContent = codeProblem || 'Please complete the highlighted items.';
+
+      if (!ok) {
+        document.getElementById('form-error').classList.remove('hidden');
+        document.querySelector('[id$="-error"]:not(.hidden)')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
+      document.getElementById('form-error').classList.add('hidden');
+      const btn = document.getElementById('submit-btn');
+      btn.disabled = true;
+      document.getElementById('submit-label').innerHTML = '<span class="spinner"></span> Submitting\u2026';
+
+      const info = (lastRun && lastRun.info) || null;
+      const strings = (info && info.strings) || {};
+      const met = Object.keys(NO_GOALS).filter(k => goals[k]);
+      const payload = {
+        python_code:            codeVal,
+        bot_name:               strings.bot_name || Object.values(strings)[0] || 'Chatbot',
+        used_variables:         !!(info && info.variables),
+        used_conditionals:      !!(info && info.conditionals),
+        used_loops:             !!(info && info.loops),
+        goals_met:              met.join(', ') || 'none',
+        goals_met_count:        met.length,
+        last_run_result:        pythonFailed ? 'python_unavailable' : (lastRun ? lastRun.status : 'not_run'),
+        last_error:             lastRun && lastRun.error ? describeError(lastRun.error) : '',
+        run_count:              runCount,
+        reflection_difference:  refDiff,
+        reflection_challenges:  refChallenge
+      };
+
+      try {
+        await submitExercise(EXERCISE_SLUG, payload, { enjoymentRating: enjoymentRating || undefined });
+        document.getElementById('success-name').textContent = studentName.split(' ')[0];
+        document.getElementById('success-screen').classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (err) {
+        console.error('[Week 12 Mini-Chatbot] Submission error:', err.message);
+        btn.disabled = false;
+        document.getElementById('submit-label').textContent = 'Submit Python Chatbot Code \u2192';
+        document.getElementById('form-error-text').textContent = '\u26a0\ufe0f Network error submitting exercise. Please try again.';
+        document.getElementById('form-error').classList.remove('hidden');
+      }
+    }
+  </script>
+
+</body>
+
+</html>
